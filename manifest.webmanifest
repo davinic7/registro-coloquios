@@ -1,0 +1,16 @@
+{
+  "name": "Registro de coloquios",
+  "short_name": "Coloquios",
+  "description": "Registro de los chicos que asisten a los coloquios. Los datos quedan solo en el celular.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#2f5d8a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

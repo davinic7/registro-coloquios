@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registro de coloquios</title>
+<meta name="description" content="Registro de los chicos que asisten a los coloquios.">
+<meta name="theme-color" content="#2f5d8a">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --azul: #2f5d8a; --azul-claro: #e8f0f8; --verde: #2e7d4f; --verde-claro: #e6f4ea;
+    --ambar: #a86200; --ambar-claro: #fff3e0; --rojo: #b3261e; --gris: #5f6670;
+    --borde: #d9dee5; --fondo: #f5f7fa; --texto: #1d232b; --tarjeta: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --azul: #8fb8e0; --azul-claro: #1f3042; --verde: #7cc79a; --verde-claro: #1c3326;
+      --ambar: #f0b45c; --ambar-claro: #3a2c16; --rojo: #f2b8b5; --gris: #a5adb8;
+      --borde: #343c47; --fondo: #12161b; --texto: #e7ebf0; --tarjeta: #1b2129;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--fondo); color: var(--texto); font-size: 16px; line-height: 1.4; }
+  header { background: var(--azul); color: #fff; padding: 14px 16px 12px; position: sticky; top: 0; z-index: 5; }
+  @media (prefers-color-scheme: dark) { header { background: #1f3042; } }
+  header h1 { margin: 0; font-size: 1.2rem; }
+  header p { margin: 2px 0 0; font-size: .82rem; opacity: .9; }
+  main { max-width: 720px; margin: 0 auto; padding: 12px 12px 110px; }
+  .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .dato { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 10px; text-align: center; }
+  .dato b { display: block; font-size: 1.5rem; }
+  .dato span { font-size: .78rem; color: var(--gris); }
+  .buscar { display: flex; gap: 8px; margin-bottom: 8px; }
+  input[type=search], input[type=text], input[type=tel], textarea, select {
+    width: 100%; font: inherit; color: var(--texto); background: var(--tarjeta);
+    border: 1px solid var(--borde); border-radius: 10px; padding: 11px 12px; }
+  textarea { min-height: 80px; resize: vertical; }
+  .filtros { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+  .chip { flex: 0 0 auto; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto);
+    border-radius: 999px; padding: 7px 12px; font: inherit; font-size: .88rem; }
+  .chip[aria-pressed=true] { background: var(--azul); border-color: var(--azul); color: #fff; }
+  @media (prefers-color-scheme: dark) { .chip[aria-pressed=true] { color: #12161b; } }
+  .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .fila { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .nombre { font-weight: 600; font-size: 1.05rem; margin: 0; }
+  .sub { color: var(--gris); font-size: .88rem; margin: 2px 0 0; }
+  .sub a { color: var(--azul); }
+  .etiquetas { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .et { font-size: .75rem; border-radius: 6px; padding: 3px 7px; background: var(--ambar-claro); color: var(--ambar); }
+  .et.ok { background: var(--verde-claro); color: var(--verde); }
+  .contador { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .contador button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--borde);
+    background: var(--azul-claro); color: var(--azul); font-size: 1.3rem; line-height: 1; }
+  .contador .num { min-width: 28px; text-align: center; font-weight: 700; font-size: 1.15rem; }
+  .contador small { display: block; font-size: .68rem; color: var(--gris); text-align: center; }
+  .acciones { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn { font: inherit; border-radius: 10px; padding: 9px 14px; border: 1px solid var(--borde);
+    background: var(--tarjeta); color: var(--texto); }
+  .btn.primario { background: var(--azul); border-color: var(--azul); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primario { color: #12161b; } }
+  .btn.peligro { color: var(--rojo); }
+  .btn.exp-si { background: var(--verde-claro); color: var(--verde); border-color: transparent; }
+  .vacio { text-align: center; color: var(--gris); padding: 28px 12px; }
+  .fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 6;
+    background: var(--azul); color: #fff; border: 0; border-radius: 999px; padding: 15px 20px;
+    font: inherit; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  @media (prefers-color-scheme: dark) { .fab { color: #12161b; } }
+  dialog { border: 0; border-radius: 16px; padding: 0; width: min(560px, 94vw); max-height: 92vh;
+    background: var(--tarjeta); color: var(--texto); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog form, .dlg { padding: 16px; }
+  dialog h2 { margin: 0 0 12px; font-size: 1.15rem; }
+  label { display: block; font-size: .88rem; color: var(--gris); margin: 10px 0 4px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  fieldset { border: 1px solid var(--borde); border-radius: 12px; margin: 14px 0 0; padding: 8px 12px 10px; }
+  legend { font-size: .88rem; color: var(--gris); padding: 0 4px; }
+  .check { display: flex; align-items: center; gap: 10px; color: var(--texto); font-size: 1rem; margin: 8px 0; }
+  .check input { width: 22px; height: 22px; }
+  .pie { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .nota { font-size: .85rem; color: var(--gris); }
+  .aviso { background: var(--ambar-claro); color: var(--ambar); border-radius: 12px; padding: 10px 12px; font-size: .88rem; margin-bottom: 12px; }
+  .aviso button { margin-top: 6px; }
+  .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #222; color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-size: .92rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.ver { opacity: 1; }
+  .barra { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 10px; }
+  .barra .nota { margin: 0; }
+  .menu-btn { background: transparent; border: 1px solid rgba(255,255,255,.5); color: #fff; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: .88rem; }
+  .cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="cabecera">
+    <div>
+      <h1>Registro de coloquios</h1>
+      <p id="estado">Sin conectar a la planilla</p>
+    </div>
+    <button class="menu-btn" id="btnDatos" type="button">Conexión y copias</button>
+  </div>
+</header>
+
+<main>
+  <div class="aviso" id="avisoCopia" hidden>
+    <span id="avisoTexto"></span><br>
+    <button class="btn" type="button" id="avisoBtn">Descargar copia ahora</button>
+  </div>
+
+  <section class="resumen" aria-label="Resumen">
+    <div class="dato"><b id="rTotal">0</b><span>chicos</span></div>
+    <div class="dato"><b id="rReq">0</b><span>requisitos completos</span></div>
+    <div class="dato"><b id="rExp">0</b><span>hicieron la experiencia</span></div>
+  </section>
+
+  <div class="buscar">
+    <input type="search" id="buscar" placeholder="Buscar por nombre, referente o teléfono" autocomplete="off">
+  </div>
+  <div class="filtros" role="group" aria-label="Filtros">
+    <button class="chip" data-f="todos" aria-pressed="true" type="button">Todos</button>
+    <button class="chip" data-f="faltan" aria-pressed="false" type="button">Faltan requisitos</button>
+    <button class="chip" data-f="completos" aria-pressed="false" type="button">Requisitos completos</button>
+    <button class="chip" data-f="exp" aria-pressed="false" type="button">Hicieron la experiencia</button>
+    <button class="chip" data-f="noexp" aria-pressed="false" type="button">Sin experiencia</button>
+  </div>
+  <div class="barra">
+    <p class="nota" id="cuenta"></p>
+    <select id="orden" aria-label="Ordenar" style="width:auto;padding:6px 8px">
+      <option value="apellido">Por apellido</option>
+      <option value="nombre">Por nombre</option>
+      <option value="coloquios">Más coloquios</option>
+      <option value="reciente">Último cargado</option>
+    </select>
+  </div>
+  <div id="lista"></div>
+</main>
+
+<button class="fab" id="btnNuevo" type="button">+ Agregar chico</button>
+
+<dialog id="dlgFicha">
+  <form method="dialog" id="formFicha">
+    <h2 id="tituloFicha">Nuevo chico</h2>
+    <div class="dos">
+      <div><label for="fNombre">Nombre *</label><input type="text" id="fNombre" required autocomplete="off"></div>
+      <div><label for="fApellido">Apellido *</label><input type="text" id="fApellido" required autocomplete="off"></div>
+    </div>
+    <div class="dos">
+      <div><label for="fRefNombre">Nombre del referente</label><input type="text" id="fRefNombre" autocomplete="off"></div>
+      <div><label for="fRefApellido">Apellido del referente</label><input type="text" id="fRefApellido" autocomplete="off"></div>
+    </div>
+    <label for="fVinculo">Vínculo del referente</label>
+    <input type="text" id="fVinculo" placeholder="Mamá, papá, hermana, tío…" autocomplete="off" list="vinculos">
+    <datalist id="vinculos"><option value="Mamá"><option value="Papá"><option value="Hermano/a"><option value="Abuelo/a"><option value="Tío/a"><option value="Pareja"><option value="Amigo/a"></datalist>
+    <label for="fTel">Teléfono de la familia</label>
+    <input type="tel" id="fTel" placeholder="Ej: 383 4123456" autocomplete="off" inputmode="tel">
+    <fieldset>
+      <legend>Requisitos entregados</legend>
+      <label class="check"><input type="checkbox" id="rqDni"> DNI</label>
+      <label class="check"><input type="checkbox" id="rqAnt"> Antecedentes</label>
+      <label class="check"><input type="checkbox" id="rqMed"> Estudios médicos</label>
+      <label class="check"><input type="checkbox" id="rqDen"> Dentista</label>
+    </fieldset>
+    <div class="dos" style="margin-top:6px">
+      <div>
+        <label for="fColoquios">Coloquios asistidos</label>
+        <input type="text" id="fColoquios" inputmode="numeric" pattern="[0-9]*" value="0">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <label class="check" style="margin-top:4px"><input type="checkbox" id="fExp"> Hizo la experiencia</label>
+      </div>
+    </div>
+    <label for="fDetalle">Detalle / observaciones</label>
+    <textarea id="fDetalle" placeholder="Lo que haga falta recordar"></textarea>
+    <div class="pie">
+      <button class="btn peligro" type="button" id="btnBorrar" hidden>Borrar</button>
+      <span style="flex:1"></span>
+      <button class="btn" type="button" id="btnCancelar">Cancelar</button>
+      <button class="btn primario" type="submit" id="btnGuardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgDatos">
+  <div class="dlg">
+    <h2>Planilla compartida</h2>
+    <p class="nota">Los datos se guardan en una planilla privada de Google y los ven todos los que tengan la conexión y el PIN. En el celular queda una copia para poder usar la app sin internet: los cambios se mandan cuando vuelve la señal.</p>
+    <label for="cUrl">Dirección de la conexión (termina en /exec)</label>
+    <input type="text" id="cUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+    <label for="cPin">PIN</label>
+    <input type="text" id="cPin" autocomplete="off" spellcheck="false">
+    <p class="nota" id="cEstado"></p>
+    <div class="acciones">
+      <button class="btn primario" type="button" id="btnConectar">Conectar</button>
+      <button class="btn" type="button" id="btnCompartir" hidden>Copiar enlace para otra persona</button>
+      <button class="btn peligro" type="button" id="btnDesconectar" hidden>Desconectar este celular</button>
+    </div>
+    <p class="nota" id="cCompartirNota" hidden>El enlace lleva la conexión y el PIN. Mandáselo solo a quien tenga que cargar datos.</p>
+
+    <h2 style="margin-top:18px">Copias y planilla</h2>
+    <p class="nota" id="ultimaCopia"></p>
+    <div class="acciones">
+      <button class="btn" type="button" id="btnExportar">Descargar copia (archivo)</button>
+      <button class="btn" type="button" id="btnCsv">Descargar planilla (Excel/CSV)</button>
+      <button class="btn" type="button" id="btnImportar">Cargar una copia</button>
+      <input type="file" id="archivo" accept=".json,application/json" hidden>
+    </div>
+    <p class="nota">Al cargar una copia se suman los chicos que falten y se actualizan los que estén más viejos.</p>
+    <div class="pie"><button class="btn" type="button" id="btnCerrarDatos">Cerrar</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const CLAVE = 'registro-coloquios:v1';
+  const CLAVE_COLA = 'registro-coloquios:cola';
+  const CLAVE_CONEXION = 'registro-coloquios:conexion';
+  const CLAVE_COPIA = 'registro-coloquios:ultima-copia';
+  const CLAVE_SYNC = 'registro-coloquios:ultima-sync';
+  const URL_VALIDA = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]+\/exec$/;
+  const REQS = [
+    ['dni', 'DNI', 'rqDni'],
+    ['antecedentes', 'Antecedentes', 'rqAnt'],
+    ['medicos', 'Estudios médicos', 'rqMed'],
+    ['dentista', 'Dentista', 'rqDen'],
+  ];
+  const CAMPOS = ['nombre', 'apellido', 'refNombre', 'refApellido', 'vinculo', 'telefono', 'detalle', 'coloquios', 'experiencia'];
+  const $ = (id) => document.getElementById(id);
+  const leerLS = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch { return def; } };
+  const grabarLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+  let chicos = (leerLS(CLAVE, []) || []).map(normalizar).filter(Boolean);
+  let cola = leerLS(CLAVE_COLA, []);
+  if (!Array.isArray(cola)) cola = [];
+  let conexion = leerLS(CLAVE_CONEXION, null);
+  if (!conexion || !URL_VALIDA.test(conexion.url || '')) conexion = null;
+  let filtro = 'todos';
+  let editando = null;
+  let enviando = false;
+  let errorSync = '';
+
+  function normalizar(c) {
+    if (!c || typeof c !== 'object') return null;
+    const txt = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, 2000);
+    const req = c.requisitos && typeof c.requisitos === 'object' ? c.requisitos : {};
+    const n = parseInt(c.coloquios, 10);
+    return {
+      id: txt(c.id) || nuevoId(),
+      nombre: txt(c.nombre).trim(),
+      apellido: txt(c.apellido).trim(),
+      refNombre: txt(c.refNombre).trim(),
+      refApellido: txt(c.refApellido).trim(),
+      vinculo: txt(c.vinculo).trim(),
+      telefono: txt(c.telefono).trim(),
+      detalle: txt(c.detalle),
+      requisitos: { dni: !!req.dni, antecedentes: !!req.antecedentes, medicos: !!req.medicos, dentista: !!req.dentista },
+      coloquios: Number.isFinite(n) && n > 0 ? Math.min(n, 999) : 0,
+      experiencia: !!c.experiencia,
+      creado: txt(c.creado) || new Date().toISOString(),
+      actualizado: txt(c.actualizado) || new Date().toISOString(),
+    };
+  }
+  function nuevoId() {
+    return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  }
+  const completo = (c) => REQS.every(([k]) => c.requisitos[k]);
+  const nombreCompleto = (c) => `${c.apellido}, ${c.nombre}`.replace(/^, |, $/g, '');
+  const sinTildes = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  // ---------- Cambios: se aplican acá y se mandan a la planilla ----------
+  function aplicar(lista, op) {
+    const ahora = new Date().toISOString();
+    const id = op.id || (op.chico && op.chico.id);
+    const i = lista.findIndex((c) => c.id === id);
+    if (op.tipo === 'borrar') return lista.filter((c) => c.id !== id);
+    if (op.tipo === 'sumar') {
+      if (i >= 0) {
+        const c = lista[i];
+        c.coloquios = Math.max(0, Math.min(999, c.coloquios + op.delta));
+        c.actualizado = ahora;
+      }
+      return lista;
+    }
+    if (op.tipo === 'crear' && i < 0) { lista.push(normalizar(op.chico)); return lista; }
+    const campos = op.tipo === 'crear' ? op.chico : op.campos;
+    if (i >= 0 && campos) {
+      const c = lista[i];
+      CAMPOS.forEach((k) => { if (k in campos) c[k] = campos[k]; });
+      if (campos.requisitos) Object.assign(c.requisitos, campos.requisitos);
+      Object.assign(c, normalizar(c));
+      c.actualizado = ahora;
+    }
+    return lista;
+  }
+  function cambiar(op) {
+    chicos = aplicar(chicos, op);
+    if (conexion) { cola.push(op); grabarLS(CLAVE_COLA, cola); }
+    guardarLocal();
+    pintar();
+    if (conexion) programarSync(600);
+  }
+  function guardarLocal() {
+    if (!grabarLS(CLAVE, chicos)) avisar('El celular no tiene lugar para guardar');
+  }
+
+  // ---------- Sincronización con la planilla ----------
+  let timerSync;
+  function programarSync(ms) { clearTimeout(timerSync); timerSync = setTimeout(sincronizar, ms); }
+
+  async function llamar(url, pin, ops) {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ pin, ops }),
+      redirect: 'follow',
+    });
+    if (!r.ok) throw new Error('http');
+    const d = await r.json();
+    if (!d.ok) { const e = new Error(d.error || 'error'); e.codigo = d.error; throw e; }
+    return d;
+  }
+  function textoError(e) {
+    if (e.codigo === 'pin') return 'El PIN no coincide con el de la planilla.';
+    if (e.codigo === 'sin-pin') return 'Falta poner el PIN en el código de la planilla.';
+    return navigator.onLine ? 'No se pudo hablar con la planilla. Se reintenta solo.' : 'Sin internet. Los cambios se mandan cuando vuelva.';
+  }
+
+  async function sincronizar() {
+    if (!conexion || enviando) return;
+    enviando = true;
+    pintarEstado();
+    const enviados = cola.length;
+    try {
+      const d = await llamar(conexion.url, conexion.pin, cola.slice(0, enviados));
+      cola = cola.slice(enviados);
+      grabarLS(CLAVE_COLA, cola);
+      let lista = (d.chicos || []).map(normalizar).filter(Boolean);
+      cola.forEach((op) => { lista = aplicar(lista, op); });
+      chicos = lista;
+      guardarLocal();
+      grabarLS(CLAVE_SYNC, new Date().toISOString());
+      errorSync = '';
+    } catch (e) {
+      errorSync = textoError(e);
+      if (e.codigo !== 'pin' && e.codigo !== 'sin-pin') programarSync(30000);
+    } finally {
+      enviando = false;
+      pintar();
+      if (cola.length && !errorSync) programarSync(300);
+    }
+  }
+
+  function pintarEstado() {
+    const el = $('estado');
+    if (!conexion) { el.textContent = 'Sin conectar: los datos quedan solo en este celular'; return; }
+    if (enviando) { el.textContent = 'Actualizando con la planilla…'; return; }
+    const pend = cola.length ? ` · ${cola.length} ${cola.length === 1 ? 'cambio' : 'cambios'} sin enviar` : '';
+    if (errorSync) { el.textContent = errorSync + pend; return; }
+    const ult = leerLS(CLAVE_SYNC, null);
+    el.textContent = ult
+      ? `Al día con la planilla (${new Date(ult).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })})${pend}`
+      : 'Conectado a la planilla' + pend;
+  }
+
+  // ---------- Pantalla ----------
+  function telLink(tel) {
+    const dig = tel.replace(/[^\d+]/g, '');
+    if (dig.replace('+', '').length < 6) return esc(tel);
+    let wa = dig.replace(/^\+/, '');
+    if (!dig.startsWith('+') && !wa.startsWith('54')) wa = '549' + wa.replace(/^0/, '').replace(/^(\d{2,4})15/, '$1');
+    return `<a href="tel:${esc(dig)}">${esc(tel)}</a> · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`;
+  }
+
+  function pintar() {
+    const total = chicos.length;
+    $('rTotal').textContent = total;
+    $('rReq').textContent = chicos.filter(completo).length;
+    $('rExp').textContent = chicos.filter((c) => c.experiencia).length;
+
+    const q = sinTildes($('buscar').value.trim());
+    const vista = chicos.filter((c) => {
+      if (filtro === 'faltan' && completo(c)) return false;
+      if (filtro === 'completos' && !completo(c)) return false;
+      if (filtro === 'exp' && !c.experiencia) return false;
+      if (filtro === 'noexp' && c.experiencia) return false;
+      if (!q) return true;
+      return sinTildes([c.nombre, c.apellido, c.refNombre, c.refApellido, c.vinculo, c.telefono, c.detalle].join(' ')).includes(q);
+    });
+    const orden = $('orden').value;
+    const cmp = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' });
+    vista.sort((a, b) => {
+      if (orden === 'nombre') return cmp(a.nombre, b.nombre) || cmp(a.apellido, b.apellido);
+      if (orden === 'coloquios') return b.coloquios - a.coloquios || cmp(a.apellido, b.apellido);
+      if (orden === 'reciente') return b.creado.localeCompare(a.creado);
+      return cmp(a.apellido, b.apellido) || cmp(a.nombre, b.nombre);
+    });
+
+    $('cuenta').textContent = total ? `${vista.length} de ${total}` : '';
+    const lista = $('lista');
+    if (!total) {
+      lista.innerHTML = conexion
+        ? '<div class="vacio">Todavía no hay chicos cargados.<br>Tocá <b>+ Agregar chico</b> para empezar.</div>'
+        : '<div class="vacio">Todavía no hay chicos cargados.<br>Para compartir los datos, tocá <b>Conexión y copias</b> y conectá la planilla.<br>Si no, tocá <b>+ Agregar chico</b> y quedan en este celular.</div>';
+    } else if (!vista.length) {
+      lista.innerHTML = '<div class="vacio">No hay chicos que coincidan.</div>';
+    } else {
+      lista.innerHTML = vista.map(tarjeta).join('');
+    }
+    pintarEstado();
+    revisarCopia();
+  }
+
+  function tarjeta(c) {
+    const ref = [c.refNombre, c.refApellido].filter(Boolean).join(' ');
+    const refTxt = ref ? `Referente: ${esc(ref)}${c.vinculo ? ` (${esc(c.vinculo)})` : ''}` : '';
+    const tel = c.telefono ? telLink(c.telefono) : '';
+    const ets = REQS.map(([k, t]) => `<span class="et${c.requisitos[k] ? ' ok' : ''}">${c.requisitos[k] ? '✓' : '✗'} ${t}</span>`).join('');
+    const det = c.detalle.trim() ? `<p class="sub" style="white-space:pre-wrap">${esc(c.detalle.trim())}</p>` : '';
+    return `<article class="tarjeta" data-id="${esc(c.id)}">
+      <div class="fila">
+        <div>
+          <p class="nombre">${esc(nombreCompleto(c)) || '(sin nombre)'}</p>
+          ${refTxt ? `<p class="sub">${refTxt}</p>` : ''}
+          ${tel ? `<p class="sub">${tel}</p>` : ''}
+        </div>
+        <div>
+          <div class="contador">
+            <button type="button" data-a="menos" aria-label="Restar un coloquio">−</button>
+            <span class="num">${c.coloquios}</span>
+            <button type="button" data-a="mas" aria-label="Sumar un coloquio">+</button>
+          </div>
+          <small style="display:block;text-align:center;color:var(--gris);font-size:.7rem">coloquios</small>
+        </div>
+      </div>
+      <div class="etiquetas">${ets}</div>
+      ${det}
+      <div class="acciones">
+        <button type="button" class="btn${c.experiencia ? ' exp-si' : ''}" data-a="exp">${c.experiencia ? '✓ Hizo la experiencia' : 'No hizo la experiencia'}</button>
+        <button type="button" class="btn" data-a="editar">Editar</button>
+      </div>
+    </article>`;
+  }
+
+  $('lista').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-a]');
+    if (!b) return;
+    const id = b.closest('[data-id]').dataset.id;
+    const c = chicos.find((x) => x.id === id);
+    if (!c) return;
+    const a = b.dataset.a;
+    if (a === 'editar') return abrirFicha(c);
+    if (a === 'mas') cambiar({ tipo: 'sumar', id, delta: 1 });
+    if (a === 'menos' && c.coloquios > 0) cambiar({ tipo: 'sumar', id, delta: -1 });
+    if (a === 'exp') {
+      cambiar({ tipo: 'cambiar', id, campos: { experiencia: !c.experiencia } });
+      avisar(c.experiencia ? `${c.nombre}: hizo la experiencia` : `${c.nombre}: no hizo la experiencia`);
+    }
+  });
+
+  document.querySelectorAll('.chip').forEach((ch) => ch.addEventListener('click', () => {
+    filtro = ch.dataset.f;
+    document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === ch)));
+    pintar();
+  }));
+  $('buscar').addEventListener('input', pintar);
+  $('orden').addEventListener('change', pintar);
+
+  // ---------- Ficha ----------
+  function abrirFicha(c) {
+    editando = c ? c.id : null;
+    $('tituloFicha').textContent = c ? 'Editar chico' : 'Nuevo chico';
+    $('btnBorrar').hidden = !c;
+    const v = c || normalizar({});
+    $('fNombre').value = v.nombre; $('fApellido').value = v.apellido;
+    $('fRefNombre').value = v.refNombre; $('fRefApellido').value = v.refApellido;
+    $('fVinculo').value = v.vinculo; $('fTel').value = v.telefono;
+    REQS.forEach(([k, , idc]) => { $(idc).checked = v.requisitos[k]; });
+    $('fColoquios').value = v.coloquios; $('fExp').checked = v.experiencia;
+    $('fDetalle').value = v.detalle;
+    $('dlgFicha').showModal();
+    if (!c) $('fNombre').focus();
+  }
+  $('btnNuevo').addEventListener('click', () => abrirFicha(null));
+  $('btnCancelar').addEventListener('click', () => $('dlgFicha').close());
+  $('formFicha').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nombre = $('fNombre').value.trim(), apellido = $('fApellido').value.trim();
+    if (!nombre || !apellido) { avisar('Falta el nombre o el apellido'); return; }
+    const previo = editando ? chicos.find((x) => x.id === editando) : null;
+    const datos = normalizar({
+      id: previo ? previo.id : nuevoId(),
+      nombre, apellido,
+      refNombre: $('fRefNombre').value, refApellido: $('fRefApellido').value,
+      vinculo: $('fVinculo').value, telefono: $('fTel').value, detalle: $('fDetalle').value,
+      requisitos: Object.fromEntries(REQS.map(([k, , idc]) => [k, $(idc).checked])),
+      coloquios: $('fColoquios').value, experiencia: $('fExp').checked,
+      creado: previo ? previo.creado : new Date().toISOString(),
+    });
+    $('dlgFicha').close();
+    if (previo) {
+      // Solo se mandan los datos que cambiaron, para no pisar lo que haya cargado otra persona.
+      const campos = {};
+      CAMPOS.forEach((k) => { if (datos[k] !== previo[k]) campos[k] = datos[k]; });
+      const req = {};
+      REQS.forEach(([k]) => { if (datos.requisitos[k] !== previo.requisitos[k]) req[k] = datos.requisitos[k]; });
+      if (Object.keys(req).length) campos.requisitos = req;
+      if (Object.keys(campos).length) cambiar({ tipo: 'cambiar', id: previo.id, campos });
+      avisar('Cambios guardados');
+    } else {
+      cambiar({ tipo: 'crear', chico: datos });
+      avisar(`${nombre} quedó cargado`);
+    }
+  });
+  $('btnBorrar').addEventListener('click', () => {
+    const c = chicos.find((x) => x.id === editando);
+    if (!c) return;
+    const extra = conexion ? ' Se borra también de la planilla compartida.' : '';
+    if (!confirm(`¿Borrar a ${c.nombre} ${c.apellido}? No se puede deshacer.${extra}`)) return;
+    $('dlgFicha').close();
+    cambiar({ tipo: 'borrar', id: c.id });
+    avisar('Borrado');
+  });
+
+  // ---------- Conexión ----------
+  function pintarConexion() {
+    $('cUrl').value = conexion ? conexion.url : '';
+    $('cPin').value = conexion ? conexion.pin : '';
+    $('btnCompartir').hidden = !conexion;
+    $('cCompartirNota').hidden = !conexion;
+    $('btnDesconectar').hidden = !conexion;
+    $('btnConectar').textContent = conexion ? 'Guardar cambios' : 'Conectar';
+    $('cEstado').textContent = conexion ? (errorSync || 'Conectado.') : '';
+  }
+  async function conectar(url, pin, silencioso) {
+    url = url.trim(); pin = pin.trim();
+    if (!URL_VALIDA.test(url)) { $('cEstado').textContent = 'La dirección tiene que ser la de Google Apps Script y terminar en /exec.'; return false; }
+    if (!pin) { $('cEstado').textContent = 'Falta el PIN.'; return false; }
+    $('cEstado').textContent = 'Probando la conexión…';
+    try {
+      const d = await llamar(url, pin, []);
+      const remotos = (d.chicos || []).map(normalizar).filter(Boolean);
+      // Lo que estaba solo en este celular se sube a la planilla.
+      const ids = new Set(remotos.map((c) => c.id));
+      const locales = conexion ? [] : chicos.filter((c) => !ids.has(c.id));
+      conexion = { url, pin };
+      grabarLS(CLAVE_CONEXION, conexion);
+      errorSync = '';
+      cola = cola.concat(locales.map((c) => ({ tipo: 'crear', chico: c })));
+      grabarLS(CLAVE_COLA, cola);
+      chicos = remotos;
+      cola.forEach((op) => { chicos = aplicar(chicos, op); });
+      guardarLocal();
+      grabarLS(CLAVE_SYNC, new Date().toISOString());
+      pintar(); pintarConexion();
+      if (cola.length) sincronizar();
+      if (!silencioso) avisar(`Conectado: ${remotos.length} chicos en la planilla`);
+      return true;
+    } catch (e) {
+      $('cEstado').textContent = textoError(e);
+      return false;
+    }
+  }
+  $('btnConectar').addEventListener('click', () => conectar($('cUrl').value, $('cPin').value));
+  $('btnDesconectar').addEventListener('click', () => {
+    if (cola.length && !confirm(`Hay ${cola.length} cambios sin enviar a la planilla. Si desconectás, se pierden. ¿Seguir?`)) return;
+    if (!confirm('Este celular deja de ver la planilla y se borran los datos guardados acá. La planilla no se toca. ¿Seguir?')) return;
+    conexion = null; cola = []; chicos = []; errorSync = '';
+    [CLAVE_CONEXION, CLAVE_COLA, CLAVE, CLAVE_SYNC].forEach((k) => localStorage.removeItem(k));
+    pintar(); pintarConexion();
+  });
+  $('btnCompartir').addEventListener('click', async () => {
+    const datos = btoa(unescape(encodeURIComponent(JSON.stringify(conexion))));
+    const enlace = `${location.origin}${location.pathname}#conectar=${datos}`;
+    try { await navigator.clipboard.writeText(enlace); avisar('Enlace copiado'); }
+    catch { prompt('Copiá este enlace:', enlace); }
+  });
+  async function conectarDesdeEnlace() {
+    const m = location.hash.match(/^#conectar=([A-Za-z0-9+/=_-]+)$/);
+    if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    let datos;
+    try { datos = JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch { return; }
+    if (!datos || !URL_VALIDA.test(datos.url || '') || !datos.pin) { avisar('El enlace de conexión no es válido'); return; }
+    if (conexion && conexion.url === datos.url && conexion.pin === datos.pin) return;
+    if (!confirm('Este enlace conecta la app a una planilla compartida de coloquios. ¿Conectar este celular?')) return;
+    const ok = await conectar(datos.url, datos.pin, false);
+    if (!ok) { pintarConexion(); $('cUrl').value = datos.url; $('cPin').value = datos.pin; $('dlgDatos').showModal(); }
+  }
+
+  // ---------- Copias ----------
+  const hoy = () => new Date().toISOString().slice(0, 10);
+  function descargar(nombre, contenido, tipo) {
+    const blob = new Blob([contenido], { type: tipo });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  function exportarJson() {
+    const datos = { app: 'registro-coloquios', version: 1, exportado: new Date().toISOString(), chicos };
+    descargar(`coloquios-copia-${hoy()}.json`, JSON.stringify(datos, null, 2), 'application/json');
+    grabarLS(CLAVE_COPIA, new Date().toISOString());
+    revisarCopia();
+    avisar('Copia descargada');
+  }
+  $('btnExportar').addEventListener('click', exportarJson);
+  $('avisoBtn').addEventListener('click', exportarJson);
+  $('btnCsv').addEventListener('click', () => {
+    const cols = ['Apellido', 'Nombre', 'Referente nombre', 'Referente apellido', 'Vínculo', 'Teléfono',
+      'DNI', 'Antecedentes', 'Estudios médicos', 'Dentista', 'Requisitos completos', 'Coloquios', 'Hizo la experiencia', 'Detalle'];
+    const si = (b) => (b ? 'Sí' : 'No');
+    const celda = (v) => {
+      let s = String(v);
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    };
+    const filas = [...chicos].sort((a, b) => a.apellido.localeCompare(b.apellido, 'es')).map((c) => [
+      c.apellido, c.nombre, c.refNombre, c.refApellido, c.vinculo, c.telefono,
+      si(c.requisitos.dni), si(c.requisitos.antecedentes), si(c.requisitos.medicos), si(c.requisitos.dentista),
+      si(completo(c)), c.coloquios, si(c.experiencia), c.detalle,
+    ]);
+    const csv = '﻿' + [cols, ...filas].map((f) => f.map(celda).join(';')).join('\r\n');
+    descargar(`coloquios-planilla-${hoy()}.csv`, csv, 'text/csv;charset=utf-8');
+    avisar('Planilla descargada');
+  });
+  $('btnImportar').addEventListener('click', () => $('archivo').click());
+  $('archivo').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      const lista = Array.isArray(d) ? d : d && Array.isArray(d.chicos) ? d.chicos : null;
+      if (!lista) throw new Error('formato');
+      let nuevos = 0, actualizados = 0;
+      lista.map(normalizar).filter((c) => c && (c.nombre || c.apellido)).forEach((c) => {
+        const previo = chicos.find((x) => x.id === c.id);
+        if (!previo) { cambiar({ tipo: 'crear', chico: c }); nuevos++; }
+        else if (c.actualizado > previo.actualizado) {
+          const campos = {};
+          CAMPOS.forEach((k) => { campos[k] = c[k]; });
+          campos.requisitos = { ...c.requisitos };
+          cambiar({ tipo: 'cambiar', id: c.id, campos });
+          actualizados++;
+        }
+      });
+      $('dlgDatos').close();
+      avisar(`Copia cargada: ${nuevos} nuevos, ${actualizados} actualizados`);
+    } catch {
+      avisar('Ese archivo no es una copia de esta app');
+    }
+  });
+  $('btnDatos').addEventListener('click', () => { pintarConexion(); revisarCopia(); $('dlgDatos').showModal(); });
+  $('btnCerrarDatos').addEventListener('click', () => $('dlgDatos').close());
+
+  function revisarCopia() {
+    const ult = leerLS(CLAVE_COPIA, null);
+    const dias = ult ? Math.floor((Date.now() - new Date(ult)) / 86400000) : null;
+    $('ultimaCopia').textContent = conexion
+      ? 'Los datos ya quedan guardados en la planilla. La copia en archivo es un respaldo extra.'
+      : ult ? `Última copia descargada: ${new Date(ult).toLocaleDateString('es-AR')}.` : 'Todavía no descargaste ninguna copia.';
+    const mostrar = !conexion && chicos.length > 0 && (dias === null || dias >= 7);
+    $('avisoCopia').hidden = !mostrar;
+    if (mostrar) {
+      $('avisoTexto').textContent = dias === null
+        ? 'Sin planilla conectada, los datos están solo en este celular. Descargá una copia por las dudas.'
+        : `Los datos están solo en este celular y la última copia es de hace ${dias} días.`;
+    }
+  }
+
+  let tt;
+  function avisar(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('ver');
+    clearTimeout(tt); tt = setTimeout(() => t.classList.remove('ver'), 2400);
+  }
+
+  window.addEventListener('online', () => programarSync(200));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') programarSync(200); });
+  setInterval(() => { if (document.visibilityState === 'visible' && !enviando) sincronizar(); }, 60000);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  pintar();
+  conectarDesdeEnlace().then(() => { if (conexion) sincronizar(); });
+})();
+</script>
+</body>
+</html>
